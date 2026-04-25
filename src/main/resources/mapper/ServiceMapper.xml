@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.property.mapper.ServiceMapper">
+  <resultMap id="BaseResultMap" type="com.neusoft.property.entity.Service">
+    <id column="service_id" jdbcType="INTEGER" property="serviceId" />
+    <result column="owner_id" jdbcType="INTEGER" property="ownerId" />
+    <result column="service_type" jdbcType="TINYINT" property="serviceType" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="staff_id" jdbcType="INTEGER" property="staffId" />
+    <result column="handle_time" jdbcType="TIMESTAMP" property="handleTime" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+  </resultMap>
+  <resultMap extends="BaseResultMap" id="ResultMapWithBLOBs" type="com.neusoft.property.entity.ServiceWithBLOBs">
+    <result column="content" jdbcType="LONGVARCHAR" property="content" />
+    <result column="result" jdbcType="LONGVARCHAR" property="result" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    service_id, owner_id, service_type, create_time, staff_id, handle_time, `status`
+  </sql>
+  <sql id="Blob_Column_List">
+    content, `result`
+  </sql>
+  <!-- 查询所有服务记录 -->
+  <select id="selectAll" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_service
+    order by create_time desc
+  </select>
+  
+  <!-- 根据ID查询服务记录 -->
+  <select id="selectById" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_service
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </select>
+  
+  <!-- 根据业主ID查询服务记录 -->
+  <select id="selectByOwnerId" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_service
+    where owner_id = #{ownerId,jdbcType=INTEGER}
+    order by create_time desc
+  </select>
+  
+  <!-- 根据员工ID查询服务记录 -->
+  <select id="selectByStaffId" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_service
+    where staff_id = #{staffId,jdbcType=INTEGER}
+    order by create_time desc
+  </select>
+  
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_service
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from tb_service
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </delete>
+  <insert id="insert" keyColumn="service_id" keyProperty="serviceId" parameterType="com.neusoft.property.entity.ServiceWithBLOBs" useGeneratedKeys="true">
+    insert into tb_service (owner_id, service_type, create_time, 
+      staff_id, handle_time, `status`, 
+      content, `result`)
+    values (#{ownerId,jdbcType=INTEGER}, #{serviceType,jdbcType=TINYINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{staffId,jdbcType=INTEGER}, #{handleTime,jdbcType=TIMESTAMP}, #{status,jdbcType=TINYINT}, 
+      #{content,jdbcType=LONGVARCHAR}, #{result,jdbcType=LONGVARCHAR})
+  </insert>
+  <insert id="insertSelective" keyColumn="service_id" keyProperty="serviceId" parameterType="com.neusoft.property.entity.ServiceWithBLOBs" useGeneratedKeys="true">
+    insert into tb_service
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="ownerId != null">
+        owner_id,
+      </if>
+      <if test="serviceType != null">
+        service_type,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="staffId != null">
+        staff_id,
+      </if>
+      <if test="handleTime != null">
+        handle_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+      <if test="result != null">
+        `result`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="ownerId != null">
+        #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="serviceType != null">
+        #{serviceType,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="staffId != null">
+        #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="handleTime != null">
+        #{handleTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="result != null">
+        #{result,jdbcType=LONGVARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.neusoft.property.entity.ServiceWithBLOBs">
+    update tb_service
+    <set>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="serviceType != null">
+        service_type = #{serviceType,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="staffId != null">
+        staff_id = #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="handleTime != null">
+        handle_time = #{handleTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="result != null">
+        `result` = #{result,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKeyWithBLOBs" parameterType="com.neusoft.property.entity.ServiceWithBLOBs">
+    update tb_service
+    set owner_id = #{ownerId,jdbcType=INTEGER},
+      service_type = #{serviceType,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      staff_id = #{staffId,jdbcType=INTEGER},
+      handle_time = #{handleTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=TINYINT},
+      content = #{content,jdbcType=LONGVARCHAR},
+      `result` = #{result,jdbcType=LONGVARCHAR}
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.neusoft.property.entity.Service">
+    update tb_service
+    set owner_id = #{ownerId,jdbcType=INTEGER},
+      service_type = #{serviceType,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      staff_id = #{staffId,jdbcType=INTEGER},
+      handle_time = #{handleTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=TINYINT}
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID更新（别名方法） -->
+  <update id="updateById" parameterType="com.neusoft.property.entity.ServiceWithBLOBs">
+    update tb_service
+    <set>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="serviceType != null">
+        service_type = #{serviceType,jdbcType=TINYINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="staffId != null">
+        staff_id = #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="handleTime != null">
+        handle_time = #{handleTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="result != null">
+        `result` = #{result,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID删除（别名方法） -->
+  <delete id="deleteById" parameterType="java.lang.Integer">
+    delete from tb_service
+    where service_id = #{serviceId,jdbcType=INTEGER}
+  </delete>
+</mapper>

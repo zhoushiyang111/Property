@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑服务记录 - 物业管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入自定义CSS -->
+    <link th:href="@{/main.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h2 class="form-title">编辑服务记录</h2>
+    <form action="/services/update" method="post">
+        <input type="hidden" name="serviceId" th:value="${service.serviceId}">
+        <div class="mb-3">
+            <label for="ownerId" class="form-label">业主ID <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="ownerId" name="ownerId" th:value="${service.ownerId}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">服务类型 <span class="text-danger">*</span></label>
+            <div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="serviceType" id="serviceType1" value="1" th:checked="${service.serviceType != null && service.serviceType.byteValue() == 1}">
+                    <label class="form-check-label" for="serviceType1">报修</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="serviceType" id="serviceType2" value="2" th:checked="${service.serviceType != null && service.serviceType.byteValue() == 2}">
+                    <label class="form-check-label" for="serviceType2">投诉</label>
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">内容描述 <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="content" name="content" rows="5" th:text="${service.content}" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="staffId" class="form-label">处理员工ID</label>
+            <input type="number" class="form-control" id="staffId" name="staffId" th:value="${service.staffId}">
+        </div>
+        <div class="mb-3">
+            <label for="result" class="form-label">处理结果</label>
+            <textarea class="form-control" id="result" name="result" rows="3" th:text="${service.result}"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">状态 <span class="text-danger">*</span></label>
+            <div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="status" id="status0" value="0" th:checked="${service.status != null && service.status.byteValue() == 0}">
+                    <label class="form-check-label" for="status0">待处理</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="status" id="status1" value="1" th:checked="${service.status != null && service.status.byteValue() == 1}">
+                    <label class="form-check-label" for="status1">处理中</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="status" id="status2" value="2" th:checked="${service.status != null && service.status.byteValue() == 2}">
+                    <label class="form-check-label" for="status2">已完成</label>
+                </div>
+            </div>
+        </div>
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-submit btn-lg"><i class="bi bi-check-circle"></i> 保存修改</button>
+            <a th:href="@{/services/detail/{id}(id=${service.serviceId})}" class="btn btn-secondary btn-lg"><i class="bi bi-x-circle"></i> 取消</a>
+        </div>
+    </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

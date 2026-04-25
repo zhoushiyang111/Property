@@ -1,0 +1,51 @@
+/* 表单样式 */
+
+/* 表单容器 */
+.form-container {
+    max-width: 800px;
+    background: white;
+    border-radius: 4px;
+    padding: 30px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-top: 20px;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+/* 表单标题 */
+.form-title {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 25px;
+    font-size: 1.3em;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+/* 详情页面标题 */
+.detail-title {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 25px;
+    font-size: 1.3em;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+/* 详情信息卡片 */
+.info-card {
+    border-left: 3px solid #3498db;
+    padding: 20px;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+/* 表单控件焦点样式 */
+.form-control:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+

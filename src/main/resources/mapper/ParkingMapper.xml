@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.property.mapper.ParkingMapper">
+  <resultMap id="BaseResultMap" type="com.neusoft.property.entity.Parking">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="type" jdbcType="TINYINT" property="type" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="publisher_id" jdbcType="INTEGER" property="publisherId" />
+    <result column="publish_time" jdbcType="TIMESTAMP" property="publishTime" />
+    <result column="owner_id" jdbcType="INTEGER" property="ownerId" />
+    <result column="car_plate" jdbcType="VARCHAR" property="carPlate" />
+    <result column="parking_no" jdbcType="VARCHAR" property="parkingNo" />
+  </resultMap>
+  <resultMap extends="BaseResultMap" id="ResultMapWithBLOBs" type="com.neusoft.property.entity.Parking">
+    <result column="content" jdbcType="LONGVARCHAR" property="content" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, `type`, title, publisher_id, publish_time, owner_id, car_plate, parking_no
+  </sql>
+  <sql id="Blob_Column_List">
+    content
+  </sql>
+  <!-- 查询所有记录 -->
+  <select id="selectAll" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_announcement_parking
+    order by publish_time desc
+  </select>
+  
+  <!-- 根据ID查询 -->
+  <select id="selectById" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_announcement_parking
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  
+  <!-- 根据类型查询（1-公告，2-停车） -->
+  <select id="selectByType" parameterType="java.lang.Byte" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_announcement_parking
+    where `type` = #{type,jdbcType=TINYINT}
+    order by publish_time desc
+  </select>
+  
+  <!-- 根据业主ID查询停车记录 -->
+  <select id="selectByOwnerId" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_announcement_parking
+    where owner_id = #{ownerId,jdbcType=INTEGER}
+    order by publish_time desc
+  </select>
+  
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="ResultMapWithBLOBs">
+    select 
+    <include refid="Base_Column_List" />
+    ,
+    <include refid="Blob_Column_List" />
+    from tb_announcement_parking
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from tb_announcement_parking
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.neusoft.property.entity.Parking" useGeneratedKeys="true">
+    insert into tb_announcement_parking (`type`, title, publisher_id, 
+      publish_time, owner_id, car_plate, 
+      parking_no, content)
+    values (#{type,jdbcType=TINYINT}, #{title,jdbcType=VARCHAR}, #{publisherId,jdbcType=INTEGER}, 
+      #{publishTime,jdbcType=TIMESTAMP}, #{ownerId,jdbcType=INTEGER}, #{carPlate,jdbcType=VARCHAR}, 
+      #{parkingNo,jdbcType=VARCHAR}, #{content,jdbcType=LONGVARCHAR})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.neusoft.property.entity.Parking" useGeneratedKeys="true">
+    insert into tb_announcement_parking
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="title != null">
+        title,
+      </if>
+      <if test="publisherId != null">
+        publisher_id,
+      </if>
+      <if test="publishTime != null">
+        publish_time,
+      </if>
+      <if test="ownerId != null">
+        owner_id,
+      </if>
+      <if test="carPlate != null">
+        car_plate,
+      </if>
+      <if test="parkingNo != null">
+        parking_no,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="type != null">
+        #{type,jdbcType=TINYINT},
+      </if>
+      <if test="title != null">
+        #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="publisherId != null">
+        #{publisherId,jdbcType=INTEGER},
+      </if>
+      <if test="publishTime != null">
+        #{publishTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="ownerId != null">
+        #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="carPlate != null">
+        #{carPlate,jdbcType=VARCHAR},
+      </if>
+      <if test="parkingNo != null">
+        #{parkingNo,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=LONGVARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.neusoft.property.entity.Parking">
+    update tb_announcement_parking
+    <set>
+      <if test="type != null">
+        `type` = #{type,jdbcType=TINYINT},
+      </if>
+      <if test="title != null">
+        title = #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="publisherId != null">
+        publisher_id = #{publisherId,jdbcType=INTEGER},
+      </if>
+      <if test="publishTime != null">
+        publish_time = #{publishTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="carPlate != null">
+        car_plate = #{carPlate,jdbcType=VARCHAR},
+      </if>
+      <if test="parkingNo != null">
+        parking_no = #{parkingNo,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKeyWithBLOBs" parameterType="com.neusoft.property.entity.Parking">
+    update tb_announcement_parking
+    set `type` = #{type,jdbcType=TINYINT},
+      title = #{title,jdbcType=VARCHAR},
+      publisher_id = #{publisherId,jdbcType=INTEGER},
+      publish_time = #{publishTime,jdbcType=TIMESTAMP},
+      owner_id = #{ownerId,jdbcType=INTEGER},
+      car_plate = #{carPlate,jdbcType=VARCHAR},
+      parking_no = #{parkingNo,jdbcType=VARCHAR},
+      content = #{content,jdbcType=LONGVARCHAR}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.neusoft.property.entity.Parking">
+    update tb_announcement_parking
+    set `type` = #{type,jdbcType=TINYINT},
+      title = #{title,jdbcType=VARCHAR},
+      publisher_id = #{publisherId,jdbcType=INTEGER},
+      publish_time = #{publishTime,jdbcType=TIMESTAMP},
+      owner_id = #{ownerId,jdbcType=INTEGER},
+      car_plate = #{carPlate,jdbcType=VARCHAR},
+      parking_no = #{parkingNo,jdbcType=VARCHAR}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID更新（别名方法） -->
+  <update id="updateById" parameterType="com.neusoft.property.entity.Parking">
+    update tb_announcement_parking
+    <set>
+      <if test="type != null">
+        `type` = #{type,jdbcType=TINYINT},
+      </if>
+      <if test="title != null">
+        title = #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="publisherId != null">
+        publisher_id = #{publisherId,jdbcType=INTEGER},
+      </if>
+      <if test="publishTime != null">
+        publish_time = #{publishTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="carPlate != null">
+        car_plate = #{carPlate,jdbcType=VARCHAR},
+      </if>
+      <if test="parkingNo != null">
+        parking_no = #{parkingNo,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=LONGVARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID删除（别名方法） -->
+  <delete id="deleteById" parameterType="java.lang.Integer">
+    delete from tb_announcement_parking
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+</mapper>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加停车/公告 - 物业管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入自定义CSS -->
+    <link th:href="@{/main.css}" rel="stylesheet">
+    <style>
+        #announcementFields, #parkingFields {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="form-title">添加停车/公告</h2>
+    <form action="/parkings/save" method="post">
+        <div class="mb-3">
+            <label class="form-label">类型 <span class="text-danger">*</span></label>
+            <div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="type" id="type1" value="1" onchange="toggleFields()" checked>
+                    <label class="form-check-label" for="type1">公告</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="type" id="type2" value="2" onchange="toggleFields()">
+                    <label class="form-check-label" for="type2">停车</label>
+                </div>
+            </div>
+        </div>
+        <div id="announcementFields">
+            <div class="mb-3">
+                <label for="title" class="form-label">公告标题 <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="title" name="title" placeholder="请输入公告标题">
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">公告内容 <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="content" name="content" rows="5" placeholder="请输入公告内容"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="publisherId" class="form-label">发布人ID <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="publisherId" name="publisherId" placeholder="请输入发布人ID">
+            </div>
+        </div>
+        <div id="parkingFields">
+            <div class="mb-3">
+                <label for="ownerId" class="form-label">业主ID <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="ownerId" name="ownerId" placeholder="请输入业主ID">
+            </div>
+            <div class="mb-3">
+                <label for="carPlate" class="form-label">车牌号 <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="carPlate" name="carPlate" placeholder="请输入车牌号">
+            </div>
+            <div class="mb-3">
+                <label for="parkingNo" class="form-label">车位编号 <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="parkingNo" name="parkingNo" placeholder="请输入车位编号">
+            </div>
+        </div>
+        <div class="alert alert-info">
+            <strong>提示：</strong>发布时间将自动设置，无需手动输入。
+        </div>
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-submit btn-lg"><i class="bi bi-check-circle"></i> 保存</button>
+            <a href="/parkings" class="btn btn-secondary btn-lg"><i class="bi bi-x-circle"></i> 取消</a>
+        </div>
+    </form>
+</div>
+<script>
+    function toggleFields() {
+        var type1 = document.getElementById('type1').checked;
+        document.getElementById('announcementFields').style.display = type1 ? 'block' : 'none';
+        document.getElementById('parkingFields').style.display = type1 ? 'none' : 'block';
+        if (type1) {
+            document.getElementById('announcementFields').querySelectorAll('input, textarea').forEach(el => el.setAttribute('required', ''));
+            document.getElementById('parkingFields').querySelectorAll('input').forEach(el => el.removeAttribute('required'));
+        } else {
+            document.getElementById('parkingFields').querySelectorAll('input').forEach(el => el.setAttribute('required', ''));
+            document.getElementById('announcementFields').querySelectorAll('input, textarea').forEach(el => el.removeAttribute('required'));
+        }
+    }
+    toggleFields();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+

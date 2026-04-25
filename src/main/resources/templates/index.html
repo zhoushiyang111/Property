@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物业管理信息系统</title>
+
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- 引入自定义CSS -->
+    <link th:href="@{/main.css}" rel="stylesheet">
+    <style>
+        /* 单页应用样式 */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 200px);
+        }
+
+        .menu-section {
+            flex: 0 0 auto;
+        }
+
+        .list-section {
+            flex: 1;
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .list-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 10px 0;
+            z-index: 1000;
+            display: none;
+        }
+
+        .bottom-nav.active {
+            display: block;
+        }
+
+        .bottom-nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            color: #666;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .nav-item.active {
+            background: #e3f2fd;
+            color: #1976d2;
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            font-size: 1.2em;
+        }
+
+        .nav-item span {
+            font-size: 0.85em;
+        }
+
+        /* 列表内容区域 */
+        .list-container {
+            margin-bottom: 80px; /* 为底部导航留出空间 */
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .list-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* 响应式表格 */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        /* 搜索框样式 */
+        .search-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .search-box .input-group {
+            max-width: 400px;
+        }
+
+        .search-box .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .search-info {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* 隐藏菜单列表时的样式 */
+        .menu-list.hidden {
+            display: none;
+        }
+
+        /* 未登录提示样式 - 简洁风格 */
+        .login-required-alert {
+            display: none;
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1500;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .login-required-alert.active {
+            display: block;
+        }
+
+        .login-required-alert .alert {
+            margin-bottom: 0;
+            border-radius: 4px;
+            padding: 15px 20px;
+        }
+
+        /* 未登录时菜单项禁用样式 */
+        .menu-item.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            position: relative;
+            pointer-events: none;
+        }
+
+        /* 确保登录后菜单项可以点击 */
+        .menu-item:not(.disabled) {
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="bi bi-building"></i> 物业管理信息系统
+            </span>
+            <div class="user-info">
+                <div th:if="${session.loginStaff != null}">
+                    <span class="text-muted">欢迎，</span>
+                    <strong th:text="${session.loginStaffName}">员工姓名</strong>
+                    <span class="text-muted ms-2" th:text="${session.loginStaff.department}">部门</span>
+                    <a th:href="@{/login/logout}" class="btn btn-logout btn-sm ms-3">
+                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                    </a>
+                </div>
+                <div th:if="${session.loginStaff == null}">
+                    <a th:href="@{/login}" class="btn btn-login btn-sm">
+                        <i class="bi bi-box-arrow-in-right"></i> 员工登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="content-wrapper">
+            <!-- 页面标题 -->
+            <h1 class="page-title">
+                <i class="bi bi-building"></i> 系统功能模块
+            </h1>
+
+            <!-- 功能菜单列表 -->
+            <div class="menu-list menu-section" id="menuList">
+                <!-- 业主管理 -->
+                <div class="menu-item menu-item-owner" data-module="owners">
+                    <div class="menu-item-icon">
+                        <i class="bi bi-house-door"></i>
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">业主管理</div>
+                        <div class="menu-item-desc">管理业主信息、房产信息等</div>
+                    </div>
+                    <div class="menu-item-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- 员工管理 -->
+                <div class="menu-item menu-item-staff" data-module="staffs">
+                    <div class="menu-item-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">员工管理</div>
+                        <div class="menu-item-desc">管理员工信息、职位、部门等</div>
+                    </div>
+                    <div class="menu-item-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- 收费管理 -->
+                <div class="menu-item menu-item-charge" data-module="charges">
+                    <div class="menu-item-icon">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">收费管理</div>
+                        <div class="menu-item-desc">管理物业费、水电费等收费记录</div>
+                    </div>
+                    <div class="menu-item-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- 服务管理 -->
+                <div class="menu-item menu-item-service" data-module="services">
+                    <div class="menu-item-icon">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">服务管理</div>
+                        <div class="menu-item-desc">处理报修、投诉等服务记录</div>
+                    </div>
+                    <div class="menu-item-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+
+                <!-- 停车/公告管理 -->
+                <div class="menu-item menu-item-parking" data-module="parkings">
+                    <div class="menu-item-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-title">停车/公告管理</div>
+                        <div class="menu-item-desc">管理停车记录和公告信息</div>
+                    </div>
+                    <div class="menu-item-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 列表展示区域 -->
+            <div class="list-section" id="listSection">
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-2">正在加载数据...</p>
+                </div>
+                <div class="list-container" id="listContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 未登录提示 -->
+<div class="login-required-alert" id="loginRequiredAlert">
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <strong><i class="bi bi-exclamation-triangle"></i> 需要登录</strong>
+        <span> 请先登录后才能查看和操作模块内容</span>
+        <div class="mt-2">
+            <a href="/login" class="btn btn-warning btn-sm">
+                <i class="bi bi-box-arrow-in-right"></i> 立即登录
+            </a>
+            <button type="button" class="btn btn-sm btn-link text-dark" onclick="closeLoginRequired()">
+                稍后
+            </button>
+        </div>
+        <button type="button" class="btn-close" onclick="closeLoginRequired()" aria-label="Close"></button>
+    </div>
+</div>
+
+<!-- 底部导航栏 -->
+<div class="bottom-nav" id="bottomNav">
+    <div class="bottom-nav-container">
+        <a class="nav-item" data-module="owners">
+            <i class="bi bi-house-door"></i>
+            <span>业主</span>
+        </a>
+        <a class="nav-item" data-module="staffs">
+            <i class="bi bi-people"></i>
+            <span>员工</span>
+        </a>
+        <a class="nav-item" data-module="charges">
+            <i class="bi bi-cash-stack"></i>
+            <span>收费</span>
+        </a>
+        <a class="nav-item" data-module="services">
+            <i class="bi bi-tools"></i>
+            <span>服务</span>
+        </a>
+        <a class="nav-item" data-module="parkings">
+            <i class="bi bi-car-front"></i>
+            <span>停车</span>
+        </a>
+        <a class="nav-item" data-module="home">
+            <i class="bi bi-house"></i>
+            <span>首页</span>
+        </a>
+    </div>
+</div>
+
+<!-- 登录状态（隐藏字段，供JavaScript读取） -->
+<input type="hidden" id="loginStatus" th:value="${session.loginStaff != null ? 'true' : 'false'}" />
+
+<!-- 引入Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.js"></script>
+<script>
+    // 检查用户是否已登录（从隐藏字段读取）
+    const loginStatusInput = document.getElementById('loginStatus');
+    const isLoggedIn = loginStatusInput ? loginStatusInput.value === 'true' : false;
+    console.log('登录状态:', isLoggedIn); // 调试用
+    
+    // 显示登录提示
+    function showLoginRequired() {
+        const alert = document.getElementById('loginRequiredAlert');
+        alert.classList.add('active');
+        // 5秒后自动关闭
+        setTimeout(() => {
+            closeLoginRequired();
+        }, 5000);
+    }
+    
+    // 关闭登录提示
+    function closeLoginRequired() {
+        document.getElementById('loginRequiredAlert').classList.remove('active');
+    }
+    
+    // 检查登录状态的函数
+    function checkLoginAndLoadModule(moduleType) {
+        if (!isLoggedIn) {
+            showLoginRequired();
+            return false;
+        }
+        return true;
+    }
+    
+    // 模块配置
+    const moduleConfig = {
+        owners: {
+            api: '/api/owners',
+            title: '业主管理',
+            icon: 'bi-house-door',
+            addUrl: '/owners/add',
+            columns: [
+                { field: 'ownerId', title: 'ID' },
+                { field: 'ownerName', title: '姓名' },
+                { field: 'idCard', title: '身份证号' },
+                { field: 'phone', title: '联系电话' },
+                { field: 'buildingNo', title: '楼栋号' },
+                { field: 'unitNo', title: '单元号' },
+                { field: 'roomNo', title: '房间号' },
+                { field: 'area', title: '面积(㎡)', formatter: (val) => val ? val + '㎡' : '-' },
+                { field: 'propertyType', title: '房产类型' },
+                { field: 'status', title: '状态', formatter: (val) => val == 1 ? '<span class="status-badge status-1">正常</span>' : '<span class="status-badge status-0">注销</span>' }
+            ]
+        },
+        staffs: {
+            api: '/api/staffs',
+            title: '员工管理',
+            icon: 'bi-people',
+            addUrl: '/staffs/add',
+            columns: [
+                { field: 'staffId', title: 'ID' },
+                { field: 'staffName', title: '姓名' },
+                { field: 'position', title: '职位' },
+                { field: 'department', title: '部门' },
+                { field: 'phone', title: '联系电话' },
+                { field: 'username', title: '用户名' },
+                { field: 'status', title: '状态', formatter: (val) => val == 1 ? '<span class="status-badge status-1">在职</span>' : '<span class="status-badge status-0">离职</span>' },
+                { field: 'hireTime', title: '入职时间', formatter: (val) => formatDate(val, 'date') }
+            ]
+        },
+        charges: {
+            api: '/api/charges',
+            title: '收费管理',
+            icon: 'bi-cash-stack',
+            addUrl: '/charges/add',
+            columns: [
+                { field: 'chargeId', title: 'ID' },
+                { field: 'ownerId', title: '业主ID' },
+                { field: 'itemName', title: '收费项目' },
+                { field: 'unitPrice', title: '单价', formatter: (val) => val ? val + '元' : '-' },
+                { field: 'chargeAmount', title: '总金额', formatter: (val) => val ? '<strong>' + val + '元</strong>' : '-' },
+                { field: 'chargePeriod', title: '收费周期' },
+                { field: 'paymentTime', title: '缴费时间', formatter: (val) => val ? formatDate(val) : '未缴费' },
+                { field: 'paymentMethod', title: '缴费方式', formatter: (val) => val || '-' },
+                { field: 'status', title: '状态', formatter: (val) => {
+                    if (val == 0) return '<span class="status-badge status-0">未缴</span>';
+                    if (val == 1) return '<span class="status-badge status-1">已缴</span>';
+                    return '<span class="status-badge status-2">逾期</span>';
+                }}
+            ]
+        },
+        services: {
+            api: '/api/services',
+            title: '服务管理',
+            icon: 'bi-tools',
+            addUrl: '/services/add',
+            columns: [
+                { field: 'serviceId', title: 'ID' },
+                { field: 'ownerId', title: '业主ID' },
+                { field: 'serviceType', title: '类型', formatter: (val) => val == 1 ? '<span class="type-badge type-1">报修</span>' : '<span class="type-badge type-2">投诉</span>' },
+                { field: 'createTime', title: '提交时间', formatter: (val) => formatDate(val) },
+                { field: 'staffId', title: '处理员工ID', formatter: (val) => val || '未分配' },
+                { field: 'handleTime', title: '处理时间', formatter: (val) => val ? formatDate(val) : '未处理' },
+                { field: 'status', title: '状态', formatter: (val) => {
+                    if (val == 0) return '<span class="status-badge status-0">待处理</span>';
+                    if (val == 1) return '<span class="status-badge status-1">处理中</span>';
+                    return '<span class="status-badge status-2">已完成</span>';
+                }}
+            ]
+        },
+        parkings: {
+            api: '/api/parkings',
+            title: '停车/公告管理',
+            icon: 'bi-car-front',
+            addUrl: '/parkings/add',
+            columns: [
+                { field: 'id', title: 'ID' },
+                { field: 'type', title: '类型', formatter: (val) => val == 1 ? '<span class="type-badge type-1">公告</span>' : '<span class="type-badge type-2">停车</span>' },
+                { field: 'title', title: '标题/车牌号', formatter: (val, row) => row.type == 1 ? (row.title || '-') : (row.carPlate || '-') },
+                { field: 'ownerId', title: '业主ID', formatter: (val) => val || '-' },
+                { field: 'parkingNo', title: '车位编号', formatter: (val) => val || '-' },
+                { field: 'publisherId', title: '发布人ID', formatter: (val) => val || '-' },
+                { field: 'publishTime', title: '发布时间', formatter: (val) => formatDate(val) }
+            ]
+        }
+    };
+
+    let currentModule = null;
+    let originalData = null; // 保存原始数据，用于搜索过滤
+
+    // 日期格式化函数
+    function formatDate(dateValue, format = 'datetime') {
+        if (!dateValue) return '-';
+        const date = new Date(dateValue);
+        if (isNaN(date.getTime())) return '-';
+        
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        
+        if (format === 'date') {
+            return `${year}-${month}-${day}`;
+        } else {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+    }
+
+    // 加载模块数据
+    async function loadModule(moduleType) {
+        // 检查登录状态
+        if (!checkLoginAndLoadModule(moduleType)) {
+            return;
+        }
+        
+        if (!moduleConfig[moduleType]) return;
+
+        const config = moduleConfig[moduleType];
+        currentModule = moduleType;
+
+        // 显示加载状态
+        document.getElementById('listSection').classList.add('active');
+        document.getElementById('loadingSpinner').classList.add('active');
+        document.getElementById('listContainer').innerHTML = '';
+        document.getElementById('menuList').classList.add('hidden');
+        document.getElementById('bottomNav').classList.add('active');
+
+        // 更新底部导航激活状态
+        updateBottomNav(moduleType);
+
+        try {
+            const response = await fetch(config.api);
+            const result = await response.json();
+
+            if (result.success) {
+                // 保存原始数据
+                originalData = result.data;
+                renderList(result.data, config);
+            } else {
+                showError('加载数据失败');
+            }
+        } catch (error) {
+            console.error('Error loading module:', error);
+            showError('加载数据时出错：' + error.message);
+        } finally {
+            document.getElementById('loadingSpinner').classList.remove('active');
+        }
+    }
+
+    // 渲染列表
+    function renderList(data, config) {
+        const container = document.getElementById('listContainer');
+        
+        let html = `
+            <div class="list-header">
+                <h2 class="list-title">
+                    <i class="bi ${config.icon}"></i> ${config.title}
+                </h2>
+                <div class="action-buttons">
+                    <a href="${config.addUrl}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> 添加
+                    </a>
+                    <button class="btn btn-secondary" onclick="goHome()">
+                        <i class="bi bi-house"></i> 返回首页
+                    </button>
+                </div>
+            </div>
+            <div class="search-box">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="searchInput" 
+                           placeholder="搜索... (支持姓名、ID、电话等)" 
+                           onkeyup="filterTable(this.value)">
+                    <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                        <i class="bi bi-x-circle"></i> 清除
+                    </button>
+                </div>
+                <div class="search-info">
+                    <span id="searchResultInfo">共 <strong>${data ? data.length : 0}</strong> 条记录</span>
+                </div>
+            </div>
+        `;
+
+        if (!data || data.length === 0) {
+            html += '<div class="empty-message">暂无数据</div>';
+        } else {
+            html += '<div class="table-responsive"><table class="table table-striped table-hover"><thead><tr>';
+            config.columns.forEach(col => {
+                html += `<th>${col.title}</th>`;
+            });
+            html += '<th>操作</th></tr></thead><tbody>';
+
+            data.forEach(item => {
+                html += '<tr>';
+                config.columns.forEach(col => {
+                    const value = item[col.field];
+                    html += '<td>';
+                    if (col.formatter) {
+                        html += col.formatter(value, item);
+                    } else {
+                        html += value || '-';
+                    }
+                    html += '</td>';
+                });
+                
+                // 操作按钮
+                html += '<td>';
+                const idField = config.columns[0].field;
+                const id = item[idField];
+                html += `<a href="/${currentModule}/detail/${id}" class="btn btn-sm btn-info btn-action">详情</a> `;
+                html += `<a href="/${currentModule}/edit/${id}" class="btn btn-sm btn-warning btn-action">编辑</a> `;
+                html += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('确定要删除吗？')">删除</a>`;
+                html += '</td>';
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+        }
+
+        container.innerHTML = html;
+    }
+
+    // 搜索过滤功能
+    function filterTable(searchText) {
+        if (!currentModule || !originalData) return;
+        
+        const config = moduleConfig[currentModule];
+        if (!config) return;
+        
+        const searchLower = searchText.toLowerCase().trim();
+        let filteredData = originalData;
+        
+        if (searchLower) {
+            // 过滤数据 - 在所有可见字段中搜索
+            filteredData = originalData.filter(item => {
+                // 遍历所有列配置，检查是否匹配
+                return config.columns.some(col => {
+                    const value = item[col.field];
+                    
+                    // 跳过null和undefined，但允许0、false等falsy值
+                    if (value === null || value === undefined) return false;
+                    
+                    // 获取搜索值（转换为字符串）
+                    let searchValue = '';
+                    let numericValue = null;
+                    
+                    // 检查是否为数字类型（用于ID精确匹配）
+                    if (typeof value === 'number') {
+                        numericValue = value;
+                    }
+                    
+                    // 如果有formatter，先格式化再提取文本内容
+                    if (col.formatter) {
+                        try {
+                            const formatted = col.formatter(value, item);
+                            // 从HTML标签中提取纯文本
+                            const tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = formatted;
+                            searchValue = tempDiv.textContent || tempDiv.innerText || '';
+                        } catch (e) {
+                            // 如果formatter出错，直接使用原始值
+                            searchValue = String(value);
+                        }
+                    } else {
+                        // 没有formatter，直接转换为字符串
+                        searchValue = String(value);
+                    }
+                    
+                    // 转换为小写进行比较
+                    const searchValueLower = searchValue.toLowerCase();
+                    
+                    // 对于数字类型的值（如ID），支持直接数字匹配
+                    if (numericValue !== null && !isNaN(numericValue)) {
+                        // 尝试将搜索关键词转换为数字
+                        const searchNum = parseInt(searchLower);
+                        if (!isNaN(searchNum) && searchNum === numericValue) {
+                            return true;
+                        }
+                    }
+                    
+                    // 字符串匹配（包含匹配）
+                    return searchValueLower.includes(searchLower);
+                });
+            });
+        }
+        
+        // 更新搜索结果信息
+        const searchInfo = document.getElementById('searchResultInfo');
+        if (searchInfo) {
+            const totalCount = originalData ? originalData.length : 0;
+            if (searchLower) {
+                searchInfo.innerHTML = `找到 <strong>${filteredData.length}</strong> 条记录 (共 ${totalCount} 条)`;
+            } else {
+                searchInfo.innerHTML = `共 <strong>${totalCount}</strong> 条记录`;
+            }
+        }
+        
+        // 重新渲染表格（只渲染表格部分，保留搜索框）
+        renderTableOnly(filteredData, config);
+    }
+
+    // 仅渲染表格部分（保留搜索框）
+    function renderTableOnly(data, config) {
+        const container = document.getElementById('listContainer');
+        const searchBox = container.querySelector('.search-box');
+        
+        let tableHtml = '';
+        
+        if (!data || data.length === 0) {
+            tableHtml = '<div class="empty-message">暂无数据' + (originalData && originalData.length > 0 ? '（请尝试其他关键词）' : '') + '</div>';
+        } else {
+            tableHtml = '<div class="table-responsive"><table class="table table-striped table-hover"><thead><tr>';
+            config.columns.forEach(col => {
+                tableHtml += `<th>${col.title}</th>`;
+            });
+            tableHtml += '<th>操作</th></tr></thead><tbody>';
+
+            data.forEach(item => {
+                tableHtml += '<tr>';
+                config.columns.forEach(col => {
+                    const value = item[col.field];
+                    tableHtml += '<td>';
+                    if (col.formatter) {
+                        tableHtml += col.formatter(value, item);
+                    } else {
+                        tableHtml += value || '-';
+                    }
+                    tableHtml += '</td>';
+                });
+                
+                // 操作按钮
+                tableHtml += '<td>';
+                const idField = config.columns[0].field;
+                const id = item[idField];
+                tableHtml += `<a href="/${currentModule}/detail/${id}" class="btn btn-sm btn-info btn-action">详情</a> `;
+                tableHtml += `<a href="/${currentModule}/edit/${id}" class="btn btn-sm btn-warning btn-action">编辑</a> `;
+                tableHtml += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('确定要删除吗？')">删除</a>`;
+                tableHtml += '</td>';
+                tableHtml += '</tr>';
+            });
+
+            tableHtml += '</tbody></table></div>';
+        }
+        
+        // 替换表格部分，保留搜索框和列表头部
+        const listHeader = container.querySelector('.list-header');
+        const oldTable = container.querySelector('.table-responsive, .empty-message');
+        
+        if (oldTable) {
+            oldTable.outerHTML = tableHtml;
+        } else {
+            // 如果没有找到表格，说明结构有问题，需要重新构建
+            const existingHtml = listHeader ? listHeader.outerHTML : '';
+            const searchBoxHtml = searchBox ? searchBox.outerHTML : '';
+            container.innerHTML = existingHtml + searchBoxHtml + tableHtml;
+        }
+    }
+
+    // 清除搜索
+    function clearSearch() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.value = '';
+            filterTable('');
+        }
+    }
+
+    // 显示错误
+    function showError(message) {
+        const container = document.getElementById('listContainer');
+        container.innerHTML = `<div class="alert alert-danger">${message}</div>`;
+    }
+
+    // 返回首页
+    function goHome() {
+        document.getElementById('listSection').classList.remove('active');
+        document.getElementById('menuList').classList.remove('hidden');
+        document.getElementById('bottomNav').classList.remove('active');
+        currentModule = null;
+        originalData = null; // 清除原始数据
+    }
+
+    // 更新底部导航激活状态
+    function updateBottomNav(moduleType) {
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.getAttribute('data-module') === moduleType) {
+                item.classList.add('active');
+            }
+        });
+    }
+
+    // 绑定菜单项点击事件
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('页面加载完成，登录状态:', isLoggedIn);
+        
+        // 先移除所有菜单项的disabled类，然后根据登录状态重新设置
+        document.querySelectorAll('.menu-item[data-module]').forEach(item => {
+            // 先移除disabled类
+            item.classList.remove('disabled');
+            
+            if (!isLoggedIn) {
+                // 未登录，添加禁用状态
+                item.classList.add('disabled');
+                console.log('菜单项已禁用:', item);
+            } else {
+                // 已登录，确保没有禁用状态
+                item.classList.remove('disabled');
+                console.log('菜单项已启用:', item);
+            }
+        });
+        
+        document.querySelectorAll('.menu-item[data-module]').forEach(item => {
+            item.addEventListener('click', function(e) {
+                console.log('菜单项被点击，登录状态:', isLoggedIn);
+                // 只检查登录状态
+                if (!isLoggedIn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showLoginRequired();
+                    return false;
+                }
+                const moduleType = this.getAttribute('data-module');
+                console.log('加载模块:', moduleType);
+                loadModule(moduleType);
+            });
+        });
+
+        // 绑定底部导航点击事件
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const moduleType = this.getAttribute('data-module');
+                if (moduleType === 'home') {
+                    goHome();
+                } else {
+                    // 检查登录状态
+                    if (!isLoggedIn) {
+                        showLoginRequired();
+                        return;
+                    }
+                    loadModule(moduleType);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

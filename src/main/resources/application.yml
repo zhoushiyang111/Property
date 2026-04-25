@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: property
+
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/property?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456  # 修改为你的MySQL密码
+
+  # Thymeleaf配置
+  thymeleaf:
+    cache: false  # 开发时关闭缓存，便于调试
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+# MyBatis配置（重点）
+mybatis:
+  # XML映射文件路径
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包路径
+  type-aliases-package: com.neusoft.property.entity
+  configuration:
+    # 开启驼峰命名转换（数据库下划线 -> Java驼峰）
+    map-underscore-to-camel-case: true
+    # 打印SQL日志（方便学习和调试）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 日志配置
+logging:
+  level:
+    com.com.example.property.mapper: debug

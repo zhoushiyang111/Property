@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工详情 - 物业管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入自定义CSS -->
+    <link th:href="@{/main.css}" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h2 class="detail-title">员工详细信息</h2>
+    <div class="info-card">
+        <h5><i class="bi bi-person-badge"></i> 基本信息</h5>
+        <hr>
+        <div class="row">
+            <div class="col-md-6 mb-2"><span class="info-label">员工ID：</span><span th:text="${staff.staffId}"></span></div>
+            <div class="col-md-6 mb-2"><span class="info-label">姓名：</span><span th:text="${staff.staffName}"></span></div>
+            <div class="col-md-6 mb-2"><span class="info-label">职位：</span><span th:text="${staff.position}"></span></div>
+            <div class="col-md-6 mb-2"><span class="info-label">部门：</span><span th:text="${staff.department}"></span></div>
+            <div class="col-md-6 mb-2"><span class="info-label">联系电话：</span><span th:text="${staff.phone}"></span></div>
+            <div class="col-md-6 mb-2"><span class="info-label">用户名：</span><span th:text="${staff.username}"></span></div>
+            <div class="col-md-6 mb-2">
+                <span class="info-label">状态：</span>
+                <span class="status-badge" 
+                      th:classappend="${staff.status != null && staff.status.byteValue() == 1} ? 'status-1' : 'status-0'"
+                      th:text="${staff.status != null && staff.status.byteValue() == 1} ? '在职' : '离职'"></span>
+            </div>
+            <div class="col-md-6 mb-2">
+                <span class="info-label">入职时间：</span>
+                <span th:text="${staff.hireTime != null ? #dates.format(staff.hireTime, 'yyyy-MM-dd') : '未设置'}"></span>
+            </div>
+        </div>
+    </div>
+    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+        <a th:href="@{/staffs/edit/{id}(id=${staff.staffId})}" class="btn btn-warning btn-lg"><i class="bi bi-pencil"></i> 编辑</a>
+        <a href="/staffs" class="btn btn-secondary btn-lg"><i class="bi bi-arrow-left"></i> 返回列表</a>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,256 @@
+/* 通用样式 */
+
+/* 全局背景 */
+body {
+    background: #f5f5f5;
+    min-height: 100vh;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 通用容器 */
+.container {
+    background: white;
+    border-radius: 4px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin: 0 auto;
+    max-width: 1200px;
+}
+
+/* 页面标题 */
+.page-title {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+}
+
+/* 主容器（用于首页等特殊页面） */
+.main-container {
+    background: white;
+    border-radius: 4px;
+    padding: 30px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-top: 20px;
+}
+
+/* 导航栏 */
+.navbar {
+    background: #2c3e50;
+    border-radius: 0;
+    padding: 12px 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.navbar-brand {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.2em;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-info .text-muted {
+    color: #bdc3c7 !important;
+}
+
+.user-info strong {
+    color: #ffffff;
+}
+
+.user-info a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* 菜单列表（首页） */
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #e0e0e0;
+    border-left: 3px solid #3498db;
+}
+
+.menu-item:hover {
+    background: #f8f9fa;
+    border-left-color: #2980b9;
+    border-color: #d0d0d0;
+}
+
+.menu-item-owner {
+    border-left-color: #3498db;
+}
+
+.menu-item-owner:hover {
+    border-left-color: #2980b9;
+}
+
+.menu-item-staff {
+    border-left-color: #9b59b6;
+}
+
+.menu-item-staff:hover {
+    border-left-color: #8e44ad;
+}
+
+.menu-item-charge {
+    border-left-color: #27ae60;
+}
+
+.menu-item-charge:hover {
+    border-left-color: #229954;
+}
+
+.menu-item-service {
+    border-left-color: #e67e22;
+}
+
+.menu-item-service:hover {
+    border-left-color: #d35400;
+}
+
+.menu-item-parking {
+    border-left-color: #34495e;
+}
+
+.menu-item-parking:hover {
+    border-left-color: #2c3e50;
+}
+
+.menu-item-icon {
+    font-size: 1.8em;
+    margin-right: 16px;
+    width: 50px;
+    text-align: center;
+    flex-shrink: 0;
+    color: #555;
+}
+
+.menu-item-owner .menu-item-icon {
+    color: #3498db;
+}
+
+.menu-item-staff .menu-item-icon {
+    color: #9b59b6;
+}
+
+.menu-item-charge .menu-item-icon {
+    color: #27ae60;
+}
+
+.menu-item-service .menu-item-icon {
+    color: #e67e22;
+}
+
+.menu-item-parking .menu-item-icon {
+    color: #34495e;
+}
+
+.menu-item-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu-item-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.menu-item-desc {
+    font-size: 0.9em;
+    color: #777;
+    margin: 0;
+}
+
+.menu-item-arrow {
+    font-size: 1.2em;
+    color: #bbb;
+    transition: all 0.2s ease;
+    margin-left: 12px;
+}
+
+.menu-item:hover .menu-item-arrow {
+    color: #3498db;
+}
+
+/* 保留旧样式以兼容其他页面（如果有） */
+.menu-card {
+    border: none;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    height: 100%;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.menu-card-owner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.menu-card-staff {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.menu-card-charge {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.menu-card-service {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+}
+
+.menu-card-parking {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    color: white;
+}
+
+.menu-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+}
+
+.menu-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.menu-desc {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+

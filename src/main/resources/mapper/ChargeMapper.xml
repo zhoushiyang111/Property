@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neusoft.property.mapper.ChargeMapper">
+  <resultMap id="BaseResultMap" type="com.neusoft.property.entity.Charge">
+    <id column="charge_id" jdbcType="INTEGER" property="chargeId" />
+    <result column="owner_id" jdbcType="INTEGER" property="ownerId" />
+    <result column="item_name" jdbcType="VARCHAR" property="itemName" />
+    <result column="unit_price" jdbcType="DECIMAL" property="unitPrice" />
+    <result column="charge_amount" jdbcType="DECIMAL" property="chargeAmount" />
+    <result column="charge_period" jdbcType="VARCHAR" property="chargePeriod" />
+    <result column="payment_time" jdbcType="TIMESTAMP" property="paymentTime" />
+    <result column="payment_method" jdbcType="VARCHAR" property="paymentMethod" />
+    <result column="staff_id" jdbcType="INTEGER" property="staffId" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    charge_id, owner_id, item_name, unit_price, charge_amount, charge_period, payment_time, 
+    payment_method, staff_id, `status`
+  </sql>
+  <!-- 查询所有收费记录 -->
+  <select id="selectAll" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from tb_charge
+    order by charge_period desc, charge_id desc
+  </select>
+  
+  <!-- 根据ID查询收费记录 -->
+  <select id="selectById" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from tb_charge
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </select>
+  
+  <!-- 根据业主ID查询收费记录 -->
+  <select id="selectByOwnerId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from tb_charge
+    where owner_id = #{ownerId,jdbcType=INTEGER}
+    order by charge_period desc
+  </select>
+  
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from tb_charge
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from tb_charge
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </delete>
+  <insert id="insert" keyColumn="charge_id" keyProperty="chargeId" parameterType="com.neusoft.property.entity.Charge" useGeneratedKeys="true">
+    insert into tb_charge (owner_id, item_name, unit_price, 
+      charge_amount, charge_period, payment_time, 
+      payment_method, staff_id, `status`
+      )
+    values (#{ownerId,jdbcType=INTEGER}, #{itemName,jdbcType=VARCHAR}, #{unitPrice,jdbcType=DECIMAL}, 
+      #{chargeAmount,jdbcType=DECIMAL}, #{chargePeriod,jdbcType=VARCHAR}, #{paymentTime,jdbcType=TIMESTAMP}, 
+      #{paymentMethod,jdbcType=VARCHAR}, #{staffId,jdbcType=INTEGER}, #{status,jdbcType=TINYINT}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="charge_id" keyProperty="chargeId" parameterType="com.neusoft.property.entity.Charge" useGeneratedKeys="true">
+    insert into tb_charge
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="ownerId != null">
+        owner_id,
+      </if>
+      <if test="itemName != null">
+        item_name,
+      </if>
+      <if test="unitPrice != null">
+        unit_price,
+      </if>
+      <if test="chargeAmount != null">
+        charge_amount,
+      </if>
+      <if test="chargePeriod != null">
+        charge_period,
+      </if>
+      <if test="paymentTime != null">
+        payment_time,
+      </if>
+      <if test="paymentMethod != null">
+        payment_method,
+      </if>
+      <if test="staffId != null">
+        staff_id,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="ownerId != null">
+        #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="itemName != null">
+        #{itemName,jdbcType=VARCHAR},
+      </if>
+      <if test="unitPrice != null">
+        #{unitPrice,jdbcType=DECIMAL},
+      </if>
+      <if test="chargeAmount != null">
+        #{chargeAmount,jdbcType=DECIMAL},
+      </if>
+      <if test="chargePeriod != null">
+        #{chargePeriod,jdbcType=VARCHAR},
+      </if>
+      <if test="paymentTime != null">
+        #{paymentTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="paymentMethod != null">
+        #{paymentMethod,jdbcType=VARCHAR},
+      </if>
+      <if test="staffId != null">
+        #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.neusoft.property.entity.Charge">
+    update tb_charge
+    <set>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="itemName != null">
+        item_name = #{itemName,jdbcType=VARCHAR},
+      </if>
+      <if test="unitPrice != null">
+        unit_price = #{unitPrice,jdbcType=DECIMAL},
+      </if>
+      <if test="chargeAmount != null">
+        charge_amount = #{chargeAmount,jdbcType=DECIMAL},
+      </if>
+      <if test="chargePeriod != null">
+        charge_period = #{chargePeriod,jdbcType=VARCHAR},
+      </if>
+      <if test="paymentTime != null">
+        payment_time = #{paymentTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="paymentMethod != null">
+        payment_method = #{paymentMethod,jdbcType=VARCHAR},
+      </if>
+      <if test="staffId != null">
+        staff_id = #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+    </set>
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.neusoft.property.entity.Charge">
+    update tb_charge
+    set owner_id = #{ownerId,jdbcType=INTEGER},
+      item_name = #{itemName,jdbcType=VARCHAR},
+      unit_price = #{unitPrice,jdbcType=DECIMAL},
+      charge_amount = #{chargeAmount,jdbcType=DECIMAL},
+      charge_period = #{chargePeriod,jdbcType=VARCHAR},
+      payment_time = #{paymentTime,jdbcType=TIMESTAMP},
+      payment_method = #{paymentMethod,jdbcType=VARCHAR},
+      staff_id = #{staffId,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=TINYINT}
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID更新（别名方法） -->
+  <update id="updateById" parameterType="com.neusoft.property.entity.Charge">
+    update tb_charge
+    <set>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=INTEGER},
+      </if>
+      <if test="itemName != null">
+        item_name = #{itemName,jdbcType=VARCHAR},
+      </if>
+      <if test="unitPrice != null">
+        unit_price = #{unitPrice,jdbcType=DECIMAL},
+      </if>
+      <if test="chargeAmount != null">
+        charge_amount = #{chargeAmount,jdbcType=DECIMAL},
+      </if>
+      <if test="chargePeriod != null">
+        charge_period = #{chargePeriod,jdbcType=VARCHAR},
+      </if>
+      <if test="paymentTime != null">
+        payment_time = #{paymentTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="paymentMethod != null">
+        payment_method = #{paymentMethod,jdbcType=VARCHAR},
+      </if>
+      <if test="staffId != null">
+        staff_id = #{staffId,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+    </set>
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </update>
+  
+  <!-- 根据ID删除（别名方法） -->
+  <delete id="deleteById" parameterType="java.lang.Integer">
+    delete from tb_charge
+    where charge_id = #{chargeId,jdbcType=INTEGER}
+  </delete>
+</mapper>
