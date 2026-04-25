@@ -1,0 +1,28 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+</head>
+<body>
+    <nav class="navbar" th:fragment="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="bi bi-building"></i> 物业管理信息系统
+            </span>
+            <div class="user-info">
+                <div th:if="${session.loginStaff != null}">
+                    <span class="text-muted">欢迎，</span>
+                    <strong th:text="${session.loginStaffName}">员工姓名</strong>
+                    <span class="text-muted ms-2" th:text="${session.loginStaff.department}">部门</span>
+                    <a th:href="@{/login/logout}" class="btn btn-logout btn-sm ms-3" onclick="return confirmLogout()">
+                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                    </a>
+                </div>
+                <div th:if="${session.loginStaff == null}">
+                    <a th:href="@{/login}" class="btn btn-login btn-sm">
+                        <i class="bi bi-box-arrow-in-right"></i> 员工登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

@@ -391,11 +391,41 @@
 
 <!-- 引入Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.js"></script>
+<script th:src="@{/common.js}"></script>
 <script>
     // 检查用户是否已登录（从隐藏字段读取）
     const loginStatusInput = document.getElementById('loginStatus');
     const isLoggedIn = loginStatusInput ? loginStatusInput.value === 'true' : false;
     console.log('登录状态:', isLoggedIn); // 调试用
+    
+    // 初始化超时功能
+    initSessionTimeout(isLoggedIn);
+    
+    // 模块名称映射
+    const moduleNameMap = {
+        owners: '业主记录',
+        staffs: '员工记录',
+        charges: '收费记录',
+        services: '服务记录',
+        parkings: '停车/公告记录'
+    };
+    
+    // 事件委托：处理动态生成的删除按钮
+    document.addEventListener('click', function(e) {
+        const deleteLink = e.target.closest('.delete-link');
+        if (deleteLink) {
+            e.preventDefault();
+            const module = deleteLink.getAttribute('data-module');
+            const itemName = moduleNameMap[module] || '该记录';
+            const href = deleteLink.href;
+            
+            confirmDelete(itemName).then((result) => {
+                if (result) {
+                    window.location.href = href;
+                }
+            });
+        }
+    });
     
     // 显示登录提示
     function showLoginRequired() {
@@ -643,7 +673,7 @@
                 const id = item[idField];
                 html += `<a href="/${currentModule}/detail/${id}" class="btn btn-sm btn-info btn-action">详情</a> `;
                 html += `<a href="/${currentModule}/edit/${id}" class="btn btn-sm btn-warning btn-action">编辑</a> `;
-                html += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('确定要删除吗？')">删除</a>`;
+                html += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action delete-link" data-module="${currentModule}">删除</a>`;
                 html += '</td>';
                 html += '</tr>';
             });
@@ -768,7 +798,7 @@
                 const id = item[idField];
                 tableHtml += `<a href="/${currentModule}/detail/${id}" class="btn btn-sm btn-info btn-action">详情</a> `;
                 tableHtml += `<a href="/${currentModule}/edit/${id}" class="btn btn-sm btn-warning btn-action">编辑</a> `;
-                tableHtml += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('确定要删除吗？')">删除</a>`;
+                tableHtml += `<a href="/${currentModule}/delete/${id}" class="btn btn-sm btn-danger btn-action delete-link" data-module="${currentModule}">删除</a>`;
                 tableHtml += '</td>';
                 tableHtml += '</tr>';
             });
